@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Stripe &amp; Visa VAMP Freeze Calculator + Bank Statement Descriptor Tester</title>
+  <meta
+    name="description"
+    content="Free 2026 Visa VAMP (TC40 + TC15 double-counting) ratio calculator, 0.70% Stripe portfolio freeze simulator, and 22-char statement descriptor tester for SaaS &amp; ex-Lemon Squeezy founders."
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="brand-mark">VG</span>
+        <span>VampGuard <span style="font-weight: 500; color: var(--text-muted);">Free FinOps Toolkit</span></span>
+      </div>
+      <div class="nav-links">
+        <a href="#vamp-calculator">VAMP Calculator</a>
+        <a href="#descriptor-tester">22-Char Descriptor Tester</a>
+        <a href="#lookup-simulator">Pre-TC40 Deflector Demo</a>
+        <a href="#early-access" class="btn btn-primary" style="padding: 0.4rem 0.85rem; font-size: 0.82rem;">
+          Lock $19/mo Founding Spot →
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <!-- Hero -->
+    <header class="hero" id="vamp-calculator">
+      <div class="pill-alert">
+        ⚡ Updated for Visa VAMP 1.50% Rules &amp; Lemon Squeezy → Stripe Migration (Dec 2026 – Mar 2027)
+      </div>
+      <h1>How many forgotten annual renewals away is your Stripe account from a 120-day freeze?</h1>
+      <p>
+        Under Visa VAMP, refunding an Early Fraud Warning (<code>TC40</code>) or paying $30 for RDR alerts <strong>does NOT remove the TC40 strike</strong> — and unhandled disputes <strong>double-count (2x)</strong>. Test your exact numbers below, 100% client-side.
+      </p>
+
+      <div class="preset-bar" aria-label="Preset SaaS Scenarios">
+        <button type="button" class="preset-btn active" data-preset="ls_micro">
+          🍋 Ex-Lemon Squeezy Micro-SaaS (350 txns/mo)
+        </button>
+        <button type="button" class="preset-btn" data-preset="b2b_rdr">
+          🏢 $35k MRR SaaS Using RDR Auto-Refund (600 txns/mo)
+        </button>
+        <button type="button" class="preset-btn" data-preset="holiday_spike">
+          🎄 Annual Renewal Spike (280 txns/mo, 3 confused users)
+        </button>
+        <button type="button" class="preset-btn" data-preset="bot_enum">
+          🤖 Card-Testing Bot Attack (VAAI ≥ 20%)
+        </button>
+      </div>
+    </header>
+
+    <!-- Tool 1: VAMP Calculator -->
+    <section class="grid-2" aria-label="Visa VAMP Interactive Calculator">
+      <div class="panel">
+        <h2 class="panel-title">1. Your Monthly Stripe Card Volume</h2>
+        <p class="panel-sub">All math runs locally in your browser — zero Stripe keys required.</p>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="settledSlider">Monthly Settled Visa CNP Charges (<code>TC05</code>)</label>
+            <span id="settledVal" class="control-val">350 txns</span>
+          </div>
+          <input id="settledSlider" type="range" min="50" max="5000" step="10" value="350" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="confusedSlider">Monthly "Unrecognized Charge" Bank Taps</label>
+            <span id="confusedVal" class="control-val">2 customers</span>
+          </div>
+          <input id="confusedSlider" type="range" min="0" max="40" step="1" value="2" />
+          <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 0.2rem;">
+            Customers who forgot a free trial, annual renewal, or Apple Hide-My-Email signup and tap "Report Fraud" in their bank app.
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="aovSlider">Average Subscription Ticket ($ USD)</label>
+            <span id="aovVal" class="control-val">$99</span>
+          </div>
+          <input id="aovSlider" type="range" min="15" max="500" step="1" value="99" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="enumSlider">Card-Testing Declined Auth Attempts (VAAI)</label>
+            <span id="enumVal" class="control-val">15 attempts</span>
+          </div>
+          <input id="enumSlider" type="range" min="0" max="600" step="5" value="15" />
+        </div>
+
+        <label class="toggle-box">
+          <input id="rdrToggle" type="checkbox" />
+          <div>
+            <strong style="font-size: 0.86rem; display: block;">We auto-refund <code>early_fraud_warning</code> or pay $30/alert for Ethoca/RDR</strong>
+            <span style="font-size: 0.77rem; color: var(--text-muted);">
+              Stops the 2nd <code>TC15</code> chargeback strike ($15 fee), <strong>but Visa STILL logs 1 <code>TC40</code> strike per bank tap!</strong>
+            </span>
+          </div>
+        </label>
+      </div>
+
+      <!-- Live Verdict Output -->
+      <div class="panel">
+        <div id="verdictBox" class="verdict-box verdict-danger">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <span style="font-size: 0.76rem; text-transform: uppercase; font-weight: 800; letter-spacing: 0.04em;">
+              Your Rolling 30-Day Visa VAMP Ratio
+            </span>
+            <span id="verdictBadge" class="badge badge-red">0.70% FREEZE DANGER</span>
+          </div>
+          <div style="display: flex; align-items: baseline; gap: 0.75rem; margin-top: 0.35rem; flex-wrap: wrap;">
+            <span id="vampPctText" class="big-ratio">1.14%</span>
+            <span id="vampFormulaText" class="mono" style="font-size: 0.83rem; color: var(--text-secondary);">
+              (2 TC40 + 2 TC15 = 4 strikes) / 350 txns
+            </span>
+          </div>
+
+          <div class="meter">
+            <div id="vampMeterBar" class="meter-bar" style="width: 76%; background: #f43f5e;"></div>
+          </div>
+          <div class="meter-ticks">
+            <span>0%</span>
+            <span>0.50% Portfolio Watch</span>
+            <span>0.70% Stripe Freeze Zone</span>
+            <span>1.50% Visa</span>
+          </div>
+
+          <p id="verdictExplain" style="margin: 0.75rem 0 0; font-size: 0.84rem; color: #fff;"></p>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; padding: 0.55rem 0.75rem; background: var(--bg-input); border-radius: 8px; border: 1px solid var(--border);">
+          <span>VAAI Card-Testing Enumeration Ratio (20% Ceiling):</span>
+          <strong id="enumStatusText" class="mono">4.1% (SAFE)</strong>
+        </div>
+
+        <!-- Annual Cost & Strike Comparison -->
+        <table class="compare-table" aria-label="Mitigation Comparison">
+          <thead>
+            <tr>
+              <th>Strategy</th>
+              <th>VAMP Ratio</th>
+              <th>Est. Annual Cost</th>
+            </tr>
+          </thead>
+          <tbody id="comparisonBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tool 2: 22-Char Statement Descriptor Compliance & Mobile Bank Simulator -->
+    <div class="section-heading" id="descriptor-tester">
+      <h2>2. Free 22-Char Bank Statement Descriptor Auditor &amp; Mobile Preview</h2>
+      <p>
+        Why do friendly-fraud <code>TC40</code>s happen? Because your bank statement prints an obscure holding LLC name, and Stripe Customer Portal fails when users forget their Apple Hide-My-Email address. Embed a zero-login lookup URL directly inside your 22-character descriptor:
+      </p>
+    </div>
+
+    <section class="grid-2">
+      <div class="panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
+          <h3 class="panel-title" style="margin: 0;">Test Your Stripe Descriptor</h3>
+          <span id="descScorePill" class="badge badge-green">100 / 100</span>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="descPrefix">Shortened Prefix (2–10 ASCII chars)</label>
+            <button id="loadBadDescBtn" type="button" class="preset-btn" style="padding: 0.18rem 0.6rem; font-size: 0.73rem;">
+              Test Bad LLC Example
+            </button>
+          </div>
+          <input id="descPrefix" type="text" value="CFLOW" maxlength="15" class="mono" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="descSuffix">Dynamic Suffix (Your Zero-Login Lookup URL)</label>
+            <span id="descCharCounter" class="mono" style="font-size: 0.78rem; color: var(--text-muted);">19 / 22 chars</span>
+          </div>
+          <input id="descSuffix" type="text" value="CLOUDFLOW.IO" maxlength="26" class="mono" />
+        </div>
+
+        <ul id="descAlerts" class="alert-ul"></ul>
+
+        <div class="code-snippet" id="stripeCodeSnippet"></div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">Live Customer Banking App Preview</h3>
+        <p class="panel-sub">What a cardholder sees at 11 PM before deciding whether to tap "Dispute Charge":</p>
+
+        <div id="bankPreviewCards"></div>
+      </div>
+    </section>
+
+    <!-- Tool 3: Interactive Pre-TC40 Zero-Login Lookup Simulator -->
+    <div class="section-heading" id="lookup-simulator">
+      <h2>3. Interactive Preview: Pre-TC40 Zero-Login Self-Refund Portal</h2>
+      <p>
+        When a confused cardholder visits the URL on their bank statement (e.g. <code>bill.yourapp.io</code>), they match their charge by <strong>Card Last 4 + Amount + Date</strong> without needing to remember which email they signed up with. Click a scenario below to test:
+      </p>
+    </div>
+
+    <section class="panel">
+      <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+        <button type="button" class="preset-btn active" data-lookup="apple_annual">
+          Scenario A: Apple Hide-My-Email Annual Renewal ($149 • •••• 4242)
+        </button>
+        <button type="button" class="preset-btn" data-lookup="teammate_card">
+          Scenario B: Teammate Used Company Card ($49 • •••• 8819)
+        </button>
+        <button type="button" class="preset-btn" data-lookup="heavy_abuse">
+          Scenario C: Heavy API Usage Guardrail ($199 • •••• 5104)
+        </button>
+      </div>
+
+      <div id="lookupDemoArea" class="demo-receipt"></div>
+    </section>
+
+    <!-- Early Access Lead Capture Funnel -->
+    <section class="cta-panel" id="early-access">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
+        <div style="max-width: 680px;">
+          <span class="badge badge-green" style="margin-bottom: 0.6rem;">FOUNDING COHORT — FIRST 25 STRIPE SAAS TEAMS</span>
+          <h2 style="margin: 0 0 0.45rem; font-size: 1.55rem;">
+            Deploy VampGuard on your Stripe account in 5 minutes — lock in $19/mo forever (0% revenue share)
+          </h2>
+          <p style="margin: 0; color: var(--text-secondary); font-size: 0.94rem;">
+            Hosted custom-domain <code>bill.yourapp.com</code> zero-login charge recognizer + policy-gated 1-click self-refunds + real-time <code>radar.early_fraud_warning.created</code> auto-circuit-breaker + continuous off-Stripe subscriber backup vault (Paddle / Polar migration ready).
+          </p>
+        </div>
+        <div style="background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border); border-radius: 12px; padding: 0.9rem 1.15rem; text-align: right;">
+          <div style="font-size: 0.75rem; color: var(--text-muted); text-decoration: line-through;">Public Launch: $29/mo</div>
+          <div style="font-size: 1.7rem; font-weight: 900; color: #34d399;">$19<span style="font-size: 0.85rem; font-weight: 500; color: var(--text-secondary);">/mo flat</span></div>
+          <div style="font-size: 0.74rem; color: var(--text-muted);">Saves ~$90 in fees on just 2 deflected renewals</div>
+        </div>
+      </div>
+
+      <form id="waitlistForm">
+        <div class="form-row-3">
+          <div>
+            <label for="leadIdentifier" style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 0.3rem; color: var(--text-secondary);">
+              SaaS Domain or Work Email
+            </label>
+            <input id="leadIdentifier" type="text" placeholder="e.g. acme.io or founder@acme.io" required />
+          </div>
+          <div>
+            <label for="leadVolume" style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 0.3rem; color: var(--text-secondary);">
+              Monthly Stripe Volume
+            </label>
+            <select id="leadVolume">
+              <option value="under_500_txns">&lt; 500 charges/mo ($1k–$15k MRR)</option>
+              <option value="500_to_2500_txns">500 – 2,500 charges/mo ($15k–$75k MRR)</option>
+              <option value="over_2500_txns">2,500+ charges/mo ($75k+ MRR)</option>
+            </select>
+          </div>
+          <div>
+            <label for="leadContext" style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 0.3rem; color: var(--text-secondary);">
+              Biggest Billing Headache Right Now
+            </label>
+            <select id="leadContext">
+              <option value="lemon_squeezy_migration">Migrating off Lemon Squeezy before Mar 31, 2027</option>
+              <option value="forgotten_annual_renewals">Unrecognized annual/trial renewal disputes (TC40)</option>
+              <option value="freeze_backup_vault">Need 120-day Stripe freeze subscriber backup vault</option>
+              <option value="card_testing_vaai">Card-testing bot enumeration spikes</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top: 1.05rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+          <span style="font-size: 0.78rem; color: var(--text-muted);">
+            🔒 Uses restricted Stripe keys only — VampGuard never custodies your funds.
+          </span>
+          <button type="submit" class="btn btn-emerald">
+            Reserve $19/mo Founding Access →
+          </button>
+        </div>
+      </form>
+
+      <div id="waitlistOutcome" style="margin-top: 1rem;"></div>
+    </section>
+
+    <footer class="footer">
+      Built for indie &amp; SMB Stripe SaaS founders • 2026 Visa VAMP &amp; Statement Descriptor Compliance Toolkit
+    </footer>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
